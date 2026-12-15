@@ -47,12 +47,19 @@ body {
   background-color: var(--highlight-color);
   padding: 20px;
   border-radius: 15px;
+  /* การ์ดทุกใบใช้ความกว้างเดียวกัน ไม่ย่อตามความยาวชื่อสินค้า */
+  width: 900px;
+  max-width: 100%;
+  box-sizing: border-box;
+  align-items: stretch;
 }
 
 .product .product-detail {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  flex: 1;
+  min-height: 250px;
 }
 
 .product .product-detail .product-actions {
@@ -61,6 +68,14 @@ body {
 
 .product .product-preview {
   margin-right: 40px;
+  flex: 0 0 250px;
+}
+
+.product .product-preview img {
+  width: 250px;
+  height: 250px;
+  object-fit: cover;
+  display: block;
 }
 
 .product-text-input {

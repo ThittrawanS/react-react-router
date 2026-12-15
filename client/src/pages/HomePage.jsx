@@ -74,6 +74,8 @@ function HomePage() {
                   >
                     View
                   </button>
+                  {/* Requirement #4: พาไปหน้าแก้ไขของสินค้าชิ้นนี้
+                      product.id ถูกใส่ใน URL เป็น :productId */}
                   <button
                     className="edit-button"
                     onClick={() => navigate(`/product/edit/${product.id}`)}

@@ -1,35 +1,72 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 
 const API_URL = "http://localhost:4001";
 
-function EditProductForm({ product }) {
+function EditProductForm() {
   const navigate = useNavigate();
-  // เริ่มต้นด้วยข้อมูลเดิมของสินค้า เพื่อให้ช่องถูกเติมไว้ก่อนแก้ไข
-  const [name, setName] = useState(product.name);
-  const [image, setImage] = useState(product.image);
-  const [price, setPrice] = useState(product.price);
-  const [description, setDescription] = useState(product.description);
+  // Requirement #4: อ่าน productId จาก URL เช่น /product/edit/1 จะได้ "1"
+  const { productId } = useParams();
+
+  // State ของช่องในฟอร์ม เริ่มว่างก่อน
+  // ค่าจริงจะถูกใส่ทีหลัง หลังจากได้ข้อมูลจาก Server
+  const [name, setName] = useState("");
+  const [image, setImage] = useState("");
+  const [price, setPrice] = useState("");
+  const [description, setDescription] = useState("");
   const [isError, setIsError] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const getProduct = async () => {
+      try {
+        setIsError(false);
+        setIsLoading(true);
+        // ใช้ productId จาก URL ไปขอสินค้าชิ้นนี้จาก Server
+        const result = await axios.get(`${API_URL}/products/${productId}`);
+        const product = result.data.data;
+        // ได้ข้อมูลแล้ว เก็บลง State ของ input แต่ละช่อง ฟอร์มจะแสดงค่าเดิมให้แก้ไข
+        setName(product.name);
+        setImage(product.image);
+        setPrice(product.price);
+        setDescription(product.description);
+      } catch (error) {
+        setIsError(true);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    getProduct();
+  }, [productId]);
 
   const handleSubmit = async (event) => {
+    // กันไม่ให้หน้าเว็บรีเฟรชตอนกด Update
     event.preventDefault();
     try {
       setIsError(false);
-      // PUT /products/:id ส่งข้อมูลที่แก้แล้วไปทับของเดิมบน Server
-      await axios.put(`${API_URL}/products/${product.id}`, {
+      // ส่งข้อมูลที่แก้แล้วไปทับของเดิมบน Server
+      await axios.put(`${API_URL}/products/${productId}`, {
         name,
         price: Number(price),
         image,
         description,
       });
-      // แก้เสร็จแล้วกลับ Home เพื่อให้เห็นข้อมูลที่อัปเดตแล้ว
+      // Requirement #4: สำเร็จแล้วกลับ Home เพื่อเห็นข้อมูลที่แก้แล้ว
       navigate("/");
     } catch (error) {
       setIsError(true);
     }
   };
+
+  if (isLoading) {
+    return <h2>Loading ....</h2>;
+  }
+
+  if (isError && !name) {
+    return <h2>Request failed</h2>;
+  }
 
   return (
     <form className="product-form" onSubmit={handleSubmit}>
