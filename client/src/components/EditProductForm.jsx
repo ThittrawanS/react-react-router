@@ -1,6 +1,38 @@
-function EditProductForm() {
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+
+const API_URL = "http://localhost:4001";
+
+function EditProductForm({ product }) {
+  const navigate = useNavigate();
+  // เริ่มต้นด้วยข้อมูลเดิมของสินค้า เพื่อให้ช่องถูกเติมไว้ก่อนแก้ไข
+  const [name, setName] = useState(product.name);
+  const [image, setImage] = useState(product.image);
+  const [price, setPrice] = useState(product.price);
+  const [description, setDescription] = useState(product.description);
+  const [isError, setIsError] = useState(false);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    try {
+      setIsError(false);
+      // PUT /products/:id ส่งข้อมูลที่แก้แล้วไปทับของเดิมบน Server
+      await axios.put(`${API_URL}/products/${product.id}`, {
+        name,
+        price: Number(price),
+        image,
+        description,
+      });
+      // แก้เสร็จแล้วกลับ Home เพื่อให้เห็นข้อมูลที่อัปเดตแล้ว
+      navigate("/");
+    } catch (error) {
+      setIsError(true);
+    }
+  };
+
   return (
-    <form className="product-form">
+    <form className="product-form" onSubmit={handleSubmit}>
       <h1>Edit Product Form</h1>
       <div className="input-container">
         <label>
@@ -10,7 +42,8 @@ function EditProductForm() {
             name="name"
             type="text"
             placeholder="Enter name here"
-            onChange={() => {}}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
           />
         </label>
       </div>
@@ -22,7 +55,8 @@ function EditProductForm() {
             name="image"
             type="text"
             placeholder="Enter image url here"
-            onChange={() => {}}
+            value={image}
+            onChange={(event) => setImage(event.target.value)}
           />
         </label>
       </div>
@@ -34,7 +68,8 @@ function EditProductForm() {
             name="price"
             type="number"
             placeholder="Enter price here"
-            onChange={() => {}}
+            value={price}
+            onChange={(event) => setPrice(event.target.value)}
           />
         </label>
       </div>
@@ -46,12 +81,14 @@ function EditProductForm() {
             name="description"
             type="text"
             placeholder="Enter description here"
-            onChange={() => {}}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
             rows={4}
             cols={30}
           />
         </label>
       </div>
+      {isError ? <p>Request failed</p> : null}
       <div className="form-actions">
         <button type="submit">Update</button>
       </div>
